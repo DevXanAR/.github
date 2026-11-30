@@ -4,7 +4,7 @@
 
 **Software y automatización con IA para empresas**
 
-Villa del Rosario · Córdoba · Argentina
+Córdoba · Argentina
 
 [devxan.com.ar](https://devxan.com.ar)
 
@@ -14,7 +14,7 @@ Villa del Rosario · Córdoba · Argentina
 
 ### Quiénes somos
 
-El Xanaes es el río que atraviesa Villa del Rosario. Como el río, construimos software para que los procesos de cada negocio fluyan: sistemas de gestión, integraciones y automatizaciones con inteligencia artificial, pensados para crecer desde el primer día.
+El Xanaes es un río de Córdoba. Como el río, construimos software para que los procesos de cada negocio fluyan: sistemas de gestión, integraciones y automatizaciones con inteligencia artificial, pensados para crecer desde el primer día.
 
 ### Productos
 
