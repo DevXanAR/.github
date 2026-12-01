@@ -16,11 +16,18 @@ Córdoba · Argentina
 
 El Xanaes es un río de Córdoba. Como el río, construimos software para que los procesos de cada negocio fluyan: sistemas de gestión, integraciones y automatizaciones con inteligencia artificial, pensados para crecer desde el primer día.
 
-### Productos
+### La suite DevXan
 
-| Producto | Descripción |
-|---|---|
-| **Kassa** | Punto de venta en la nube para comercios: mostrador, mesas, delivery, stock y cuentas corrientes. |
+Cuatro productos, una misma historia: el río. Cada uno funciona solo y, juntos, comparten los mismos datos.
+
+| Producto | Qué es | Estado |
+|---|---|---|
+| **Cauce** | Gestión y punto de venta: mostrador, mesas, delivery, stock, compras, caja, cuentas corrientes y facturación electrónica. | En desarrollo |
+| **Delta** | Clientes y conversaciones: WhatsApp, Instagram y mail en una sola bandeja, con agentes de IA. | Próximamente |
+| **Travesía** | Logística: envíos, repartos, hojas de ruta y seguimiento en tiempo real. | Próximamente |
+| **Mirador** | Reportes con IA: preguntale a tu negocio en lenguaje natural. | Próximamente |
+
+**Puentes:** integraciones con ARCA, Mercado Pago, Mercado Libre, WhatsApp y más, que se contratan por separado.
 
 ### Qué hacemos
 
