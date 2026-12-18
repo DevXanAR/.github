@@ -75,6 +75,12 @@ Se resuelven con ambientes, no con ramas de trabajo:
 
 Repos sin staging: `main` despliega directo a producción y no hace falta `produccion`.
 
+### Cauce: monorepo `devxan` y repos espejo
+
+- Se trabaja y se abren los PR en el monorepo `devxan`. `cauce_api` y `cauce_backoffice` son espejos: reciben la historia filtrada por push y el CI corre allá.
+- La promoción la hace `promover-produccion.ps1`: filtra la historia, mueve `produccion` en los espejos y crea el tag `vX.Y.Z`. Se corre desde la PC, porque desde las sesiones en la nube el push de tags está bloqueado.
+- En `devxan` los PR también se mergean con **squash**. El filtrado no se rompe.
+
 ## Excepciones
 
 Se agregan solo cuando aparece el caso, no antes:
@@ -100,5 +106,7 @@ Se agregan solo cuando aparece el caso, no antes:
    Para sumar prefijos en un repo puntual (por ejemplo `release` y `support` en una app móvil), pasalos en `with: { prefijos-extra: "release|support" }`.
 
 2. **Protección de `main`.** Settings → Rules → Rulesets → New ruleset → Import a ruleset, y elegí [`rulesets/main.json`](rulesets/main.json). Bloquea el push directo, el force push y el borrado, permite solo squash y exige el check de convenciones. Importalo después de agregar el workflow; si no, el check requerido nunca aparece y no vas a poder mergear.
+
+   **No lo importes en repos espejo** (`cauce_api`, `cauce_backoffice`): bloquearía el push del filtrado. Ahí el workflow y el ruleset van en `devxan`.
 
 3. **Borrar ramas al mergear.** Settings → General → *Automatically delete head branches*.
