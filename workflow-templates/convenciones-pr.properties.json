@@ -1,0 +1,6 @@
+{
+  "name": "Convenciones de PR",
+  "description": "Valida el nombre de la rama y el título del PR según la convención de DevXan (GitHub Flow + Conventional Commits).",
+  "iconName": "octicon git-pull-request",
+  "categories": ["Automation"]
+}

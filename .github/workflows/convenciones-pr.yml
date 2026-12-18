@@ -1,0 +1,65 @@
+# Valida el nombre de la rama y el título del PR según CONTRIBUTING.md.
+# Se usa desde otros repos como workflow reutilizable y también corre en este repo.
+name: Convenciones de PR
+
+on:
+  workflow_call:
+    inputs:
+      prefijos-extra:
+        description: 'Prefijos de rama adicionales separados por |, por ejemplo "release|support"'
+        type: string
+        default: ""
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  convenciones:
+    name: Rama y título
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validar rama y título
+        env:
+          RAMA: ${{ github.head_ref }}
+          BASE: ${{ github.base_ref }}
+          TITULO: ${{ github.event.pull_request.title }}
+          EXTRA: ${{ inputs.prefijos-extra }}
+        run: |
+          set -euo pipefail
+          error=0
+
+          tipos="feature|fix|chore"
+          if [ -n "${EXTRA:-}" ]; then tipos="$tipos|$EXTRA"; fi
+          re_rama="^($tipos)/([A-Z][A-Z0-9]+-[0-9]+-)?[a-z0-9][a-z0-9.]*(-[a-z0-9.]+)*\$"
+          re_titulo='^(feat|fix|perf|refactor|test|docs|style|build|ci|chore|revert)(\([a-z0-9._-]+\))?!?: [^ ].*$'
+
+          # Rama
+          if [[ "$RAMA" =~ ^(dependabot|renovate|claude)/ ]]; then
+            echo "Rama automática ($RAMA): no se valida el nombre."
+          elif [[ "$RAMA" =~ ^spike/ ]]; then
+            echo "::error::Las ramas spike/* son descartables y no se mergean. Rehacé lo útil en una rama feature/*."
+            error=1
+          elif [[ "$RAMA" =~ $re_rama ]]; then
+            echo "Rama OK: $RAMA"
+          else
+            echo "::error::La rama '$RAMA' no cumple tipo/[TICKET-]descripcion-corta (minúsculas y kebab-case). Tipos permitidos: ${tipos//|/, }."
+            error=1
+          fi
+
+          if [[ "$RAMA" =~ ^support/ && "$BASE" == "main" ]]; then
+            echo "::error::Una rama support/* nunca vuelve a main. Pasá los fixes con git cherry-pick -x."
+            error=1
+          fi
+
+          # Título (los bots de dependencias usan su propio formato)
+          if [[ "$RAMA" =~ ^(dependabot|renovate)/ ]]; then
+            echo "PR de bot: no se valida el título."
+          elif [[ "$TITULO" =~ $re_titulo ]]; then
+            echo "Título OK: $TITULO"
+          else
+            echo "::error::El título '$TITULO' no cumple Conventional Commits: tipo(alcance): descripción. Tipos: feat, fix, perf, refactor, test, docs, style, build, ci, chore, revert."
+            error=1
+          fi
+
+          exit $error
