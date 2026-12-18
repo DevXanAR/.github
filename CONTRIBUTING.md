@@ -109,4 +109,6 @@ Se agregan solo cuando aparece el caso, no antes:
 
    **No lo importes en repos espejo** (`cauce_api`, `cauce_backoffice`): bloquearía el push del filtrado. Ahí el workflow y el ruleset van en `devxan`.
 
+   Si el repo ya tiene checks requeridos (en `devxan`: `backend-ok` y `frontend-ok`), importalo como un ruleset **adicional** y no toques los existentes. GitHub suma las reglas de todos los rulesets activos, así que los checks se acumulan y gana la regla más estricta.
+
 3. **Borrar ramas al mergear.** Settings → General → *Automatically delete head branches*.
