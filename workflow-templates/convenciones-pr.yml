@@ -1,0 +1,14 @@
+name: Convenciones de PR
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  convenciones:
+    uses: DevXanAR/.github/.github/workflows/convenciones-pr.yml@main
+    # Para sumar prefijos de rama en este repo:
+    # with:
+    #   prefijos-extra: "release|support"
