@@ -8,7 +8,7 @@ Este archivo está en el repo `.github` de la organización, así que vale para 
 
 | Rama | Para qué | Sale de → vuelve a | Vida |
 |---|---|---|---|
-| `main` | Siempre deployable. Lo que está acá es lo que corre en staging. | — | Permanente |
+| `main` | Siempre deployable. Si el repo tiene staging, es lo que corre ahí; si no tiene (hoy, Cauce), solo corre el CI y no se despliega en ningún lado. | — | Permanente |
 | `produccion` | Rama de ambiente: lo que corre en producción. Solo recibe promociones desde `main`. | `main` → — | Permanente |
 | `feature/*` | Funcionalidad nueva o cambio de comportamiento. | `main` → `main` | 1 a 3 días |
 | `fix/*` | Corrección de un bug, urgente o no. | `main` → `main` | Horas a 1 día |
@@ -69,14 +69,15 @@ Tags [SemVer](https://semver.org/lang/es/) anotados sobre el commit que se promu
 
 Se resuelven con ambientes, no con ramas de trabajo:
 
-- `main` → staging, deploy automático con cada merge.
-- `produccion` → producción. Es una **rama de ambiente**: no se trabaja en ella ni recibe ramas de trabajo. Solo se promueve `main` cuando staging está validado, con el PR de versión (`chore/vX.Y.Z`) ya mergeado en `main`. El push a `produccion` dispara el deploy.
+- `main` → staging, deploy automático con cada merge, **si el repo tiene staging**. Si no tiene, `main` solo corre el CI y no despliega en ningún lado hasta que haya staging.
+- `produccion` → producción. Es una **rama de ambiente**: no se trabaja en ella ni recibe ramas de trabajo. Solo se promueve `main` cuando staging está validado (sin staging: con el CI de `main` en verde), con el PR de versión (`chore/vX.Y.Z`) ya mergeado en `main`. El push a `produccion` dispara el deploy.
 - Lo que está en `produccion` tiene que estar siempre en `main`. Si hace falta un fix urgente, va por `fix/*` → `main` y se vuelve a promover; nunca un commit directo en `produccion`.
 
-Repos sin staging: `main` despliega directo a producción y no hace falta `produccion`.
+Repos sin staging ni `produccion`: `main` despliega directo a producción. Si el repo tiene `produccion` (como Cauce), `main` no despliega en ningún lado.
 
 ### Cauce: monorepo `devxan` y repos espejo
 
+- Cauce no tiene staging: el test en el VPS de GoodApps se dio de baja el 18/12/2026. `main` corre el CI en `devxan` y en los espejos; producción se publica al promover.
 - Se trabaja y se abren los PR en el monorepo `devxan`. `cauce_api` y `cauce_backoffice` son espejos: reciben la historia filtrada por push y el CI corre allá.
 - La promoción la hace `promover-produccion.ps1`: filtra la historia, mueve `produccion` en los espejos y crea el tag `vX.Y.Z`. Se corre desde la PC, porque desde las sesiones en la nube el push de tags está bloqueado.
 - En `devxan` los PR también se mergean con **squash**. El filtrado no se rompe.
