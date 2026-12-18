@@ -1,6 +1,6 @@
 # Cómo trabajamos con Git en DevXan
 
-Usamos **GitHub Flow**: una sola rama permanente (`main`), ramas de trabajo cortas y todo entra por pull request. No hay `develop` ni `release/*` salvo en los casos de la sección [Excepciones](#excepciones).
+Usamos **GitHub Flow**: una sola rama de desarrollo (`main`), más la rama de ambiente `produccion` en los repos que la usan, ramas de trabajo cortas y todo entra por pull request. No hay `develop` ni `release/*` salvo en los casos de la sección [Excepciones](#excepciones).
 
 Este archivo está en el repo `.github` de la organización, así que vale para todos los repos de DevXan que no tengan su propio `CONTRIBUTING.md`.
 
@@ -8,7 +8,8 @@ Este archivo está en el repo `.github` de la organización, así que vale para 
 
 | Rama | Para qué | Sale de → vuelve a | Vida |
 |---|---|---|---|
-| `main` | Siempre deployable. Lo que está acá es lo que corre. | — | Permanente |
+| `main` | Siempre deployable. Lo que está acá es lo que corre en staging. | — | Permanente |
+| `produccion` | Rama de ambiente: lo que corre en producción. Solo recibe promociones desde `main`. | `main` → — | Permanente |
 | `feature/*` | Funcionalidad nueva o cambio de comportamiento. | `main` → `main` | 1 a 3 días |
 | `fix/*` | Corrección de un bug, urgente o no. | `main` → `main` | Horas a 1 día |
 | `chore/*` | Paquetes, configuración, CI, refactors, documentación. | `main` → `main` | 1 día |
@@ -62,16 +63,17 @@ Como mergeamos con **squash**, el título del PR es el commit que queda en `main
 
 ## Versiones
 
-Tags [SemVer](https://semver.org/lang/es/) anotados sobre `main` (`git tag -a v1.4.0 -m "..."`), solo en proyectos que tienen usuarios o versiones publicadas: apps, productos de la suite, librerías. En scripts y herramientas internas alcanza con `main`.
+Tags [SemVer](https://semver.org/lang/es/) anotados sobre el commit que se promueve a producción (`git tag -a v1.4.0 -m "..."`), solo en proyectos que tienen usuarios o versiones publicadas: apps, productos de la suite, librerías. En scripts y herramientas internas alcanza con `main`.
 
 ## Ambientes
 
-Se resuelven con ambientes, no con ramas:
+Se resuelven con ambientes, no con ramas de trabajo:
 
 - `main` → staging, deploy automático con cada merge.
-- Tag `v*` → producción, con un *environment* de GitHub Actions que pide aprobación manual.
+- `produccion` → producción. Es una **rama de ambiente**: no se trabaja en ella ni recibe ramas de trabajo. Solo se promueve `main` cuando staging está validado, con el PR de versión (`chore/vX.Y.Z`) ya mergeado en `main`. El push a `produccion` dispara el deploy.
+- Lo que está en `produccion` tiene que estar siempre en `main`. Si hace falta un fix urgente, va por `fix/*` → `main` y se vuelve a promover; nunca un commit directo en `produccion`.
 
-Si el proyecto no tiene staging, `main` despliega directo a producción.
+Repos sin staging: `main` despliega directo a producción y no hace falta `produccion`.
 
 ## Excepciones
 

@@ -35,7 +35,9 @@ jobs:
           re_titulo='^(feat|fix|perf|refactor|test|docs|style|build|ci|chore|revert)(\([a-z0-9._-]+\))?!?: [^ ].*$'
 
           # Rama
-          if [[ "$RAMA" =~ ^(dependabot|renovate|claude)/ ]]; then
+          if [[ "$RAMA" == "main" && "$BASE" == "produccion" ]]; then
+            echo "Promoción de main a produccion: no se valida el nombre."
+          elif [[ "$RAMA" =~ ^(dependabot|renovate|claude)/ ]]; then
             echo "Rama automática ($RAMA): no se valida el nombre."
           elif [[ "$RAMA" =~ ^spike/ ]]; then
             echo "::error::Las ramas spike/* son descartables y no se mergean. Rehacé lo útil en una rama feature/*."
@@ -53,8 +55,8 @@ jobs:
           fi
 
           # Título (los bots de dependencias usan su propio formato)
-          if [[ "$RAMA" =~ ^(dependabot|renovate)/ ]]; then
-            echo "PR de bot: no se valida el título."
+          if [[ "$RAMA" =~ ^(dependabot|renovate)/ || ( "$RAMA" == "main" && "$BASE" == "produccion" ) ]]; then
+            echo "PR de bot o promoción: no se valida el título."
           elif [[ "$TITULO" =~ $re_titulo ]]; then
             echo "Título OK: $TITULO"
           else
